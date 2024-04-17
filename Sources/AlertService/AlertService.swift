@@ -1,0 +1,139 @@
+// The Swift Programming Language
+// https://docs.swift.org/swift-book
+
+import Extensions
+import UIKit
+
+public final class AlertService {
+	private var topVC: UIViewController? {
+		UIApplication.shared.delegate?.window??.visibleViewController()
+	}
+
+	private var title = NSAttributedString(string: "")
+	private var style: UIAlertController.Style = .alert
+	private var message = NSAttributedString(string: "")
+	private var actions = [UIAlertAction]()
+	private var alert: UIAlertController?
+	
+	public var backgroundColor: UIColor = .black
+	public var tintColor: UIColor = .red
+	
+	public init(
+		backgroundColor: UIColor = .black,
+		tintColor: UIColor = .red
+	){
+		self.backgroundColor = backgroundColor
+		self.tintColor = tintColor
+	}
+
+	// MARK: - default
+
+	public func `default`(
+        title: NSAttributedString,
+        message: NSAttributedString,
+        style: UIAlertController.Style = .alert,
+        completion: @escaping () -> Void = {}
+    ) {
+		guard !isAlertPresent() else {
+			return
+		}
+		self.title = title
+		self.message = message
+		self.style = style
+		actions.removeAll()
+		actions.append(UIAlertAction(title: "Ok", style: .default, handler: { _ in
+			completion()
+		}))
+		alert = createAlert()
+		present(with: alert)
+	}
+	
+	//MARK: -  warning
+	public func warning(
+        title: NSAttributedString,
+        message: NSAttributedString,
+        style: UIAlertController.Style = .alert
+    ) {
+		guard !isAlertPresent() else { return }
+		self.title   = title
+		self.message = message
+		self.style   = style
+		self.alert   = createAlert()
+		present(with: alert)
+	}
+	
+	//MARK: - text field
+	public func field(
+        title: NSAttributedString,
+        message: NSAttributedString,
+        style: UIAlertController.Style = .alert,
+        completion: @escaping ((String?) -> ()) = {_ in }
+    ) {
+		guard !isAlertPresent() else { return }
+		self.title   = title
+		self.message = message
+		self.style   = style
+		self.actions.removeAll()
+		self.actions.append(UIAlertAction(title: "Ok", style: .default, handler: { [weak self] (_) in
+			guard let self = self else { return }
+			completion(self.alert?.textFields?.first?.text)
+		}))
+		self.alert = createAlert()
+		alert?.addTextField(configurationHandler: nil)
+		present(with: alert)
+	}
+	
+	//MARK: - buttons
+	public func buttons(
+        buttons: AlertProtocol,
+        completion: @escaping ((Int) -> ()) = {_ in }
+    ) {
+		guard !isAlertPresent() else { return }
+        self.title   = buttons.title
+        self.message = buttons.message
+        self.style   = buttons.style
+		self.actions.removeAll()
+		for button in 0..<buttons.buttonsCount {
+			let action = UIAlertAction(
+				title: buttons.buttonsText[button],
+				style: .default,
+				handler: { (alert) in
+				completion(button)
+			})
+			self.actions.append(action)
+		}
+		self.alert = createAlert()
+		present(with: alert)
+	}
+
+	private func present(with alert: UIAlertController?) {
+		guard !isAlertPresent(), let alert = alert else {
+			return
+		}
+		topVC?.present(alert, animated: true)
+	}
+
+	private func isAlertPresent() -> Bool {
+		guard let topVC = topVC else {
+			return false
+		}
+		let isAlertController = topVC is UIAlertController
+		return isAlertController
+	}
+
+	private func createAlert() -> UIAlertController {
+		let alert = UIAlertController(
+			title: "",
+			message: "",
+			preferredStyle: style
+		)
+		alert.setTitle(title: self.title)
+		alert.setMessage(message: self.message)
+		alert.view.tintColor = tintColor
+		alert.view.subviews.first?.subviews.first?.subviews.first?.backgroundColor = backgroundColor
+		actions.forEach { action in
+			alert.addAction(action)
+		}
+		return alert
+	}
+}
