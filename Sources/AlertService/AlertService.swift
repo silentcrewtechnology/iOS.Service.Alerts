@@ -49,9 +49,15 @@ public final class AlertService {
 		self.message = message
 		self.style = style
 		actions.removeAll()
-		actions.append(UIAlertAction(title: "Ok", style: .default, handler: { _ in
-			completion()
-		}))
+        actions.append(
+            UIAlertAction(
+                title: Constants.ok,
+                style: .default,
+                handler: { _ in
+                    completion()
+                }
+            )
+        )
 		alert = createAlert()
         
 		present(with: alert)
@@ -61,8 +67,8 @@ public final class AlertService {
     
     public func error(
         error: NSError,
-        errorDefaultTitle: String = "Что-то пошло не та",
-        errorDefaultDescription: String = "Попробуйте повторить попытку позже",
+        defaultErrorTitle: String = Constants.defaultErrorTitle,
+        defaultErrorDescription: String = Constants.defaultErrorDescription,
         style: UIAlertController.Style = .alert,
         completion: @escaping () -> Void = {}
     ) {
@@ -73,7 +79,7 @@ public final class AlertService {
             if let localizedFailureReason = error.localizedFailureReason {
                 errorTitle = localizedFailureReason
             } else {
-                errorTitle = "Ошибка"
+                errorTitle = Constants.error
             }
        
             errorSubtitle = error.localizedDescription
@@ -121,10 +127,16 @@ public final class AlertService {
 		self.message = message
 		self.style   = style
 		self.actions.removeAll()
-		self.actions.append(UIAlertAction(title: "Ok", style: .default, handler: { [weak self] (_) in
-			guard let self = self else { return }
-			completion(self.alert?.textFields?.first?.text)
-		}))
+        self.actions.append(
+            UIAlertAction(
+                title: Constants.ok,
+                style: .default,
+                handler: { [weak self] (_) in
+                    guard let self = self else { return }
+                    completion(self.alert?.textFields?.first?.text)
+                }
+            )
+        )
 		self.alert = createAlert()
 		alert?.addTextField(configurationHandler: nil)
         
@@ -191,4 +203,13 @@ public final class AlertService {
         
 		return alert
 	}
+}
+
+// MARK: - Constants
+
+private enum Constants {
+    static let defaultErrorTitle = "Что-то пошло не так"
+    static let defaultErrorDescription = "Попробуйте повторить попытку позже"
+    static let error = "Ошибка"
+    static let ok = "Ok"
 }
