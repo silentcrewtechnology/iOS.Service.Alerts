@@ -67,8 +67,8 @@ public final class AlertService {
     
     public func error(
         error: NSError,
-        defaultErrorTitle: String = Constants.defaultErrorTitle,
-        defaultErrorDescription: String = Constants.defaultErrorDescription,
+        defaultErrorTitle: String? = nil,
+        defaultErrorDescription: String? = nil,
         style: UIAlertController.Style = .alert,
         completion: @escaping () -> Void = {}
     ) {
@@ -84,8 +84,17 @@ public final class AlertService {
        
             errorSubtitle = error.localizedDescription
         } else {
-            errorTitle = errorDefaultTitle
-            errorSubtitle = errorDefaultDescription
+            if let defaultErrorTitle = defaultErrorTitle {
+                errorTitle = defaultErrorTitle
+            } else {
+                errorTitle = Constants.defaultErrorTitle
+            }
+            
+            if let defaultErrorDescription = defaultErrorDescription {
+                errorSubtitle = defaultErrorDescription
+            } else {
+                errorSubtitle = Constants.defaultErrorDescription
+            }
         }
         
         self.default(

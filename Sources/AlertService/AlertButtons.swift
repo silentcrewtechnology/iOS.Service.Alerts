@@ -5,9 +5,27 @@ import UIKit
 
 public struct AlertButtons: AlertProtocol {
     
+    // MARK: - Public properties
+    
     public var style: UIAlertController.Style = .alert
     public var buttonsCount: Int = 0
     public var buttonsText: Array<String> = []
     public var title: NSAttributedString = .init(string: "")
     public var message: NSAttributedString = .init(string: "")
+    
+    // MARK: - Life cycle
+    
+    public init(
+        style: UIAlertController.Style,
+        buttonsCount: Int,
+        buttonsText: Array<String>,
+        title: NSAttributedString,
+        message: NSAttributedString
+    ) {
+        self.style = style
+        self.buttonsCount = buttonsCount
+        self.buttonsText = buttonsText
+        self.title = title
+        self.message = message
+    }
 }
