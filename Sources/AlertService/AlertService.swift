@@ -5,6 +5,9 @@ import Extensions
 import UIKit
 
 public final class AlertService {
+    
+    // MARK: - Private properties
+    
 	private var topVC: UIViewController? {
 		UIApplication.shared.delegate?.window??.visibleViewController()
 	}
@@ -14,9 +17,13 @@ public final class AlertService {
 	private var message = NSAttributedString(string: "")
 	private var actions = [UIAlertAction]()
 	private var alert: UIAlertController?
+    
+    // MARK: - Public properties
 	
 	public var backgroundColor: UIColor = .black
 	public var tintColor: UIColor = .red
+    
+    // MARK: - Life cycle 
 	
 	public init(
 		backgroundColor: UIColor = .black,
@@ -26,7 +33,7 @@ public final class AlertService {
 		self.tintColor = tintColor
 	}
 
-	// MARK: - default
+	// MARK: - Default
 
 	public func `default`(
         title: NSAttributedString,
@@ -37,6 +44,7 @@ public final class AlertService {
 		guard !isAlertPresent() else {
 			return
 		}
+        
 		self.title = title
 		self.message = message
 		self.style = style
@@ -45,24 +53,62 @@ public final class AlertService {
 			completion()
 		}))
 		alert = createAlert()
+        
 		present(with: alert)
 	}
+    
+    // MARK: - Error
+    
+    public func error(
+        error: NSError,
+        errorDefaultTitle: String = "Что-то пошло не та",
+        errorDefaultDescription: String = "Попробуйте повторить попытку позже",
+        style: UIAlertController.Style = .alert,
+        completion: @escaping () -> Void = {}
+    ) {
+        var errorTitle = ""
+        var errorSubtitle = ""
+        
+        if error.localizedDescription.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).count > .zero {
+            if let localizedFailureReason = error.localizedFailureReason {
+                errorTitle = localizedFailureReason
+            } else {
+                errorTitle = "Ошибка"
+            }
+       
+            errorSubtitle = error.localizedDescription
+        } else {
+            errorTitle = errorDefaultTitle
+            errorSubtitle = errorDefaultDescription
+        }
+        
+        self.default(
+            title: NSAttributedString(string: errorTitle),
+            message: NSAttributedString(string: errorSubtitle),
+            style: style,
+            completion: completion
+        )
+    }
 	
-	//MARK: -  warning
+	// MARK: - Warning
+    
 	public func warning(
         title: NSAttributedString,
         message: NSAttributedString,
         style: UIAlertController.Style = .alert
     ) {
 		guard !isAlertPresent() else { return }
+        
 		self.title   = title
 		self.message = message
 		self.style   = style
 		self.alert   = createAlert()
+        
 		present(with: alert)
 	}
 	
-	//MARK: - text field
+	// MARK: - TextField
+    
 	public func field(
         title: NSAttributedString,
         message: NSAttributedString,
@@ -70,6 +116,7 @@ public final class AlertService {
         completion: @escaping ((String?) -> ()) = {_ in }
     ) {
 		guard !isAlertPresent() else { return }
+        
 		self.title   = title
 		self.message = message
 		self.style   = style
@@ -80,19 +127,23 @@ public final class AlertService {
 		}))
 		self.alert = createAlert()
 		alert?.addTextField(configurationHandler: nil)
+        
 		present(with: alert)
 	}
 	
-	//MARK: - buttons
+	// MARK: - Buttons
+    
 	public func buttons(
         buttons: AlertProtocol,
         completion: @escaping ((Int) -> ()) = {_ in }
     ) {
 		guard !isAlertPresent() else { return }
+        
         self.title   = buttons.title
         self.message = buttons.message
         self.style   = buttons.style
 		self.actions.removeAll()
+        
 		for button in 0..<buttons.buttonsCount {
 			let action = UIAlertAction(
 				title: buttons.buttonsText[button],
@@ -103,8 +154,11 @@ public final class AlertService {
 			self.actions.append(action)
 		}
 		self.alert = createAlert()
+        
 		present(with: alert)
 	}
+    
+    // MARK: - Private methods
 
 	private func present(with alert: UIAlertController?) {
 		guard !isAlertPresent(), let alert = alert else {
@@ -134,6 +188,7 @@ public final class AlertService {
 		actions.forEach { action in
 			alert.addAction(action)
 		}
+        
 		return alert
 	}
 }
