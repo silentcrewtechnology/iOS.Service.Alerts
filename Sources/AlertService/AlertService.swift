@@ -84,17 +84,8 @@ public final class AlertService {
        
             errorSubtitle = error.localizedDescription
         } else {
-            if let defaultErrorTitle = defaultErrorTitle {
-                errorTitle = defaultErrorTitle
-            } else {
-                errorTitle = Constants.defaultErrorTitle
-            }
-            
-            if let defaultErrorDescription = defaultErrorDescription {
-                errorSubtitle = defaultErrorDescription
-            } else {
-                errorSubtitle = Constants.defaultErrorDescription
-            }
+            errorTitle = defaultErrorTitle ?? Constants.defaultErrorTitle
+            errorSubtitle = defaultErrorDescription ?? Constants.defaultErrorDescription
         }
         
         self.default(
