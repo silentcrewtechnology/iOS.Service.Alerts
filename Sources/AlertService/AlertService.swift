@@ -9,6 +9,7 @@ public final class AlertService {
     // MARK: - Private properties
     
 	private var topVC: UIViewController? {
+        // Обычно window = nil так как нет сторибордов
 		UIApplication.shared.delegate?.window??.visibleViewController()
 	}
 
@@ -22,15 +23,18 @@ public final class AlertService {
 	
 	public var backgroundColor: UIColor = .black
 	public var tintColor: UIColor = .red
+    public var inVC: UIViewController?
     
     // MARK: - Life cycle 
 	
 	public init(
 		backgroundColor: UIColor = .black,
-		tintColor: UIColor = .red
+		tintColor: UIColor = .red,
+        inVC: UIViewController? = nil
 	){
 		self.backgroundColor = backgroundColor
 		self.tintColor = tintColor
+        self.inVC = inVC
 	}
 
 	// MARK: - Default
@@ -176,7 +180,12 @@ public final class AlertService {
 		guard !isAlertPresent(), let alert = alert else {
 			return
 		}
-		topVC?.present(alert, animated: true)
+        
+        if let inVC = inVC {
+            inVC.present(alert, animated: true)
+        } else {
+            topVC?.present(alert, animated: true)
+        }
 	}
 
 	private func isAlertPresent() -> Bool {
