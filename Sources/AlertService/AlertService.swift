@@ -64,7 +64,7 @@ public final class AlertService {
         )
 		alert = createAlert()
         
-		present(with: alert)
+        presentAlert()
 	}
     
     // MARK: - Error
@@ -114,7 +114,7 @@ public final class AlertService {
 		self.style   = style
 		self.alert   = createAlert()
         
-		present(with: alert)
+        presentAlert()
 	}
 	
 	// MARK: - TextField
@@ -144,7 +144,7 @@ public final class AlertService {
 		self.alert = createAlert()
 		alert?.addTextField(configurationHandler: nil)
         
-		present(with: alert)
+        presentAlert()
 	}
 	
 	// MARK: - Buttons
@@ -171,13 +171,13 @@ public final class AlertService {
 		}
 		self.alert = createAlert()
         
-		present(with: alert)
+        presentAlert()
 	}
     
     // MARK: - Private methods
 
-	private func present(with alert: UIAlertController?) {
-		guard !isAlertPresent(), let alert = alert else {
+	private func presentAlert() {
+        guard !isAlertPresent(), let alert = alert else {
 			return
 		}
         
@@ -189,11 +189,15 @@ public final class AlertService {
 	}
 
 	private func isAlertPresent() -> Bool {
-		guard let topVC = topVC else {
-			return false
-		}
-		let isAlertController = topVC is UIAlertController
-		return isAlertController
+        if let inVC = inVC {
+            return inVC.navigationController?.topViewController is UIAlertController
+        }
+        
+        if let topVC = topVC {
+            return topVC is UIAlertController
+        }
+
+		return false
 	}
 
 	private func createAlert() -> UIAlertController {
