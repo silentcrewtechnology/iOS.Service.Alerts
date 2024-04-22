@@ -9,6 +9,7 @@ public final class AlertService {
     // MARK: - Private properties
     
 	private var topVC: UIViewController? {
+        // Обычно window = nil так как нет сторибордов
 		UIApplication.shared.delegate?.window??.visibleViewController()
 	}
 
@@ -22,15 +23,18 @@ public final class AlertService {
 	
 	public var backgroundColor: UIColor = .black
 	public var tintColor: UIColor = .red
+    public var inVC: UIViewController?
     
     // MARK: - Life cycle 
 	
 	public init(
 		backgroundColor: UIColor = .black,
-		tintColor: UIColor = .red
+		tintColor: UIColor = .red,
+        inVC: UIViewController? = nil
 	){
 		self.backgroundColor = backgroundColor
 		self.tintColor = tintColor
+        self.inVC = inVC
 	}
 
 	// MARK: - Default
@@ -60,7 +64,7 @@ public final class AlertService {
         )
 		alert = createAlert()
         
-		present(with: alert)
+        presentAlert()
 	}
     
     // MARK: - Error
@@ -110,7 +114,7 @@ public final class AlertService {
 		self.style   = style
 		self.alert   = createAlert()
         
-		present(with: alert)
+        presentAlert()
 	}
 	
 	// MARK: - TextField
@@ -140,7 +144,7 @@ public final class AlertService {
 		self.alert = createAlert()
 		alert?.addTextField(configurationHandler: nil)
         
-		present(with: alert)
+        presentAlert()
 	}
 	
 	// MARK: - Buttons
@@ -167,24 +171,33 @@ public final class AlertService {
 		}
 		self.alert = createAlert()
         
-		present(with: alert)
+        presentAlert()
 	}
     
     // MARK: - Private methods
 
-	private func present(with alert: UIAlertController?) {
-		guard !isAlertPresent(), let alert = alert else {
+	private func presentAlert() {
+        guard !isAlertPresent(), let alert = alert else {
 			return
 		}
-		topVC?.present(alert, animated: true)
+        
+        if let inVC = inVC {
+            inVC.present(alert, animated: true)
+        } else {
+            topVC?.present(alert, animated: true)
+        }
 	}
 
 	private func isAlertPresent() -> Bool {
-		guard let topVC = topVC else {
-			return false
-		}
-		let isAlertController = topVC is UIAlertController
-		return isAlertController
+        if let inVC = inVC {
+            return inVC.navigationController?.topViewController is UIAlertController
+        }
+        
+        if let topVC = topVC {
+            return topVC is UIAlertController
+        }
+
+		return false
 	}
 
 	private func createAlert() -> UIAlertController {
