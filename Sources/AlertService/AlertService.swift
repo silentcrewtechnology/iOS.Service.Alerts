@@ -1,8 +1,8 @@
 // The Swift Programming Language
 // https://docs.swift.org/swift-book
 
-import Extensions
 import UIKit
+import AlertExtensions
 
 public final class AlertService {
     

@@ -14,7 +14,7 @@ let package = Package(
 			name: "AlertService",
 			targets: [
 				"AlertService",
-				"Extensions"
+				"AlertExtensions"
 			]
 		),
 	],
@@ -22,11 +22,11 @@ let package = Package(
 		.target(
 			name: "AlertService",
 			dependencies: [
-				.target(name: "Extensions"),
+				.target(name: "AlertExtensions"),
 			]
 		),
 		.target(
-			name: "Extensions"),
+			name: "AlertExtensions"),
 		.testTarget(
 			name: "AlertServiceTests",
 			dependencies: ["AlertService"]),
