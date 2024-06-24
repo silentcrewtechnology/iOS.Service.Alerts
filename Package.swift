@@ -9,7 +9,6 @@ let package = Package(
 		.iOS(.v15),
 	],
 	products: [
-		// Products define the executables and libraries a package produces, making them visible to other packages.
 		.library(
 			name: "AlertService",
 			targets: [
@@ -26,10 +25,7 @@ let package = Package(
 			]
 		),
 		.target(
-			name: "AlertExtensions"),
-		.testTarget(
-			name: "AlertServiceTests",
-			dependencies: ["AlertService"]),
+			name: "AlertExtensions")
 	]
 )
 
