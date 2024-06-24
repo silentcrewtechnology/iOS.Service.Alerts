@@ -10,4 +10,5 @@ public protocol AlertProtocol {
 	var buttonsText : Array<String> { get set }
     var title: NSAttributedString { get set }
     var message: NSAttributedString { get set }
+    var buttonsIds: [String]? { get set }
 }
