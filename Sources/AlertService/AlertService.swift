@@ -223,7 +223,7 @@ public final class AlertService {
 		actions.forEach { action in
 			alert.addAction(action)
 		}
-        alert.isAccessibilityElement = true
+        alert.view.isAccessibilityElement = true
         alert.view.accessibilityIdentifier = id
         
 		return alert
