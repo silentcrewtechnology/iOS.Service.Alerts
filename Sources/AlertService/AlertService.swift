@@ -62,8 +62,6 @@ public final class AlertService {
                 completion()
             }
         )
-        alertAction.isAccessibilityElement = true
-        alertAction.accessibilityIdentifier = actionId
 		actions.removeAll()
         actions.append(alertAction)
         
@@ -143,8 +141,6 @@ public final class AlertService {
                 completion(self?.alert?.textFields?.first?.text)
             }
         )
-        alertAction.isAccessibilityElement = true
-        alertAction.accessibilityIdentifier = actionId
 		actions.removeAll()
         actions.append(alertAction)
         
@@ -174,9 +170,6 @@ public final class AlertService {
                     completion(button)
                 }
             )
-            action.isAccessibilityElement = true
-            action.accessibilityIdentifier = buttons.buttonsIds?[button]
-            
 			actions.append(action)
 		}
         
@@ -223,7 +216,6 @@ public final class AlertService {
 		actions.forEach { action in
 			alert.addAction(action)
 		}
-        alert.view.isAccessibilityElement = true
         alert.view.accessibilityIdentifier = id
         
 		return alert
