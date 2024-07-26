@@ -27,6 +27,7 @@ public final class AlertService {
 	private var message = NSAttributedString(string: "")
 	private var actions = [UIAlertAction]()
 	private var alert: UIAlertController?
+    private var id: String?
     
     // MARK: - Public properties
 	
@@ -39,11 +40,13 @@ public final class AlertService {
 	public init(
 		backgroundColor: UIColor = .clear,
 		tintColor: UIColor = .black,
-        inVC: UIViewController? = nil
+        inVC: UIViewController? = nil,
+		id: String? = nil
 	){
 		self.backgroundColor = backgroundColor
 		self.tintColor = tintColor
         self.inVC = inVC
+        self.id = id
 	}
 
 	// MARK: - Default
@@ -52,27 +55,26 @@ public final class AlertService {
         title: NSAttributedString,
         message: NSAttributedString,
         style: UIAlertController.Style = .alert,
+        actionId: String? = nil,
         completion: @escaping () -> Void = {}
     ) {
-		guard !isAlertPresent() else {
-			return
-		}
+		guard !isAlertPresent() else { return }
         
 		self.title = title
 		self.message = message
 		self.style = style
-		actions.removeAll()
-        actions.append(
-            UIAlertAction(
-                title: Constants.ok,
-                style: .default,
-                handler: { _ in
-                    completion()
-                }
-            )
-        )
-		alert = createAlert()
         
+        let alertAction = UIAlertAction(
+            title: Constants.ok,
+            style: .default,
+            handler: { _ in
+                completion()
+            }
+        )
+		actions.removeAll()
+        actions.append(alertAction)
+        
+		alert = createAlert()
         presentAlert()
 	}
     
@@ -118,10 +120,10 @@ public final class AlertService {
     ) {
 		guard !isAlertPresent() else { return }
         
-		self.title   = title
+		self.title = title
 		self.message = message
-		self.style   = style
-		self.alert   = createAlert()
+		self.style = style
+		alert = createAlert()
         
         presentAlert()
 	}
@@ -132,27 +134,27 @@ public final class AlertService {
         title: NSAttributedString,
         message: NSAttributedString,
         style: UIAlertController.Style = .alert,
+        actionId: String? = nil,
         completion: @escaping ((String?) -> ()) = {_ in }
     ) {
 		guard !isAlertPresent() else { return }
         
-		self.title   = title
-		self.message = message
-		self.style   = style
-		self.actions.removeAll()
-        self.actions.append(
-            UIAlertAction(
-                title: Constants.ok,
-                style: .default,
-                handler: { [weak self] (_) in
-                    guard let self = self else { return }
-                    completion(self.alert?.textFields?.first?.text)
-                }
-            )
-        )
-		self.alert = createAlert()
-		alert?.addTextField(configurationHandler: nil)
+        self.title = title
+        self.message = message
+        self.style = style
         
+        let alertAction = UIAlertAction(
+            title: Constants.ok,
+            style: .default,
+            handler: { [weak self] _ in
+                completion(self?.alert?.textFields?.first?.text)
+            }
+        )
+		actions.removeAll()
+        actions.append(alertAction)
+        
+		alert = createAlert()
+		alert?.addTextField(configurationHandler: nil)
         presentAlert()
 	}
 	
@@ -160,26 +162,27 @@ public final class AlertService {
     
 	public func buttons(
         buttons: AlertProtocol,
-        completion: @escaping ((Int) -> ()) = {_ in }
+        completion: @escaping ((Int) -> ()) = { _ in }
     ) {
 		guard !isAlertPresent() else { return }
         
-        self.title   = buttons.title
-        self.message = buttons.message
-        self.style   = buttons.style
-		self.actions.removeAll()
+        title = buttons.title
+        message = buttons.message
+        style = buttons.style
         
+		actions.removeAll()
 		for button in 0..<buttons.buttonsCount {
 			let action = UIAlertAction(
 				title: buttons.buttonsText[button],
 				style: .default,
-				handler: { (alert) in
-				completion(button)
-			})
-			self.actions.append(action)
+                handler: { alert in
+                    completion(button)
+                }
+            )
+			actions.append(action)
 		}
-		self.alert = createAlert()
         
+		alert = createAlert()
         presentAlert()
 	}
     
@@ -215,13 +218,14 @@ public final class AlertService {
 			message: "",
 			preferredStyle: style
 		)
-		alert.setTitle(title: self.title)
-		alert.setMessage(message: self.message)
+		alert.setTitle(title: title)
+		alert.setMessage(message: message)
 		alert.view.tintColor = tintColor
 		alert.view.subviews.first?.subviews.first?.subviews.first?.backgroundColor = backgroundColor
 		actions.forEach { action in
 			alert.addAction(action)
 		}
+        alert.view.accessibilityIdentifier = id
         
 		return alert
 	}
