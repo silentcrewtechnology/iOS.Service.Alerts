@@ -9,9 +9,18 @@ public final class AlertService {
     // MARK: - Private properties
     
 	private var topVC: UIViewController? {
-        // Обычно window = nil так как нет сторибордов
-		UIApplication.shared.delegate?.window??.visibleViewController()
+        currentWindow??.visibleViewController()
 	}
+    
+    private var currentWindow: UIWindow?? {
+        if let window = UIApplication.shared.delegate?.window {
+            return window
+        } else if let window = UIApplication.shared.windows.first {
+            return window
+        } else {
+            return nil
+        }
+    }
 
 	private var title = NSAttributedString(string: "")
 	private var style: UIAlertController.Style = .alert
@@ -28,8 +37,8 @@ public final class AlertService {
     // MARK: - Life cycle 
 	
 	public init(
-		backgroundColor: UIColor = .black,
-		tintColor: UIColor = .red,
+		backgroundColor: UIColor = .clear,
+		tintColor: UIColor = .black,
         inVC: UIViewController? = nil
 	){
 		self.backgroundColor = backgroundColor
